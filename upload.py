@@ -1,17 +1,4 @@
 # Codes By Visionnn
-
-"""
-SafeDrop Upload Flow
-Orchestrates the complete file upload process:
-  1. Prompt for file path
-  2. Validate file (size, existence)
-  3. Security scan
-  4. Prompt for options (expiry, auto-delete, note)
-  5. Encrypt and store
-  6. Save metadata
-  7. Display file ID
-"""
-
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
