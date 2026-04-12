@@ -1,11 +1,4 @@
 # Codes By Visionnn
-
-"""
-SafeDrop Storage Manager
-Handles secure file storage: encrypting files on upload and decrypting on download.
-Prevents directory traversal attacks by validating all paths stay within STORAGE_DIR.
-"""
-
 import os
 import shutil
 from pathlib import Path
