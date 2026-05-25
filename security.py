@@ -102,27 +102,36 @@ def check_entropy(filepath: Path) -> ScanResult:
 def check_script_patterns(filepath: Path) -> ScanResult:
     """
     Scan text-like files for known malicious script patterns.
-    Only applied to files under 10 MB to avoid performance issues.
+    Reads in chunks to avoid memory issues and prevent bypasses.
     """
-    max_scan_size = 10 * 1024 * 1024  # 10 MB
-    try:
-        size = filepath.stat().st_size
-        if size > max_scan_size:
-            return True, ""  # Too large to pattern-scan efficiently
+    chunk_size = 10 * 1024 * 1024  # 10 MB chunks
+    overlap = 1024  # 1 KB overlap to catch patterns split across chunks
 
+    try:
         with open(filepath, "rb") as f:
-            content = f.read()
+            prev_chunk = b""
+            while True:
+                chunk = f.read(chunk_size)
+                if not chunk:
+                    break
+                
+                # Combine with overlap from previous chunk
+                search_buffer = prev_chunk + chunk
+                buffer_upper = search_buffer.upper()
+
+                for pattern in SUSPICIOUS_PATTERNS:
+                    if pattern.upper() in buffer_upper:
+                        return (
+                            False,
+                            f"Suspicious script pattern detected: '{pattern.decode('utf-8', errors='replace')}'",
+                        )
+
+                # Keep the last `overlap` bytes for the next iteration
+                prev_chunk = chunk[-overlap:] if len(chunk) > overlap else chunk
+
     except OSError as e:
         log.warning(f"Could not read file for pattern check: {e}")
         return True, ""
-
-    content_upper = content.upper()
-    for pattern in SUSPICIOUS_PATTERNS:
-        if pattern.upper() in content_upper:
-            return (
-                False,
-                f"Suspicious script pattern detected: '{pattern.decode('utf-8', errors='replace')}'",
-            )
 
     return True, ""
 
